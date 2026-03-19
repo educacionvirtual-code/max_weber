@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA: Max Weber y la Educación</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyan: {
+                            400: '#22d3ee',
+                            900: '#164e63',
+                        },
+                        gray: {
+                            50: '#f9fafb',
+                            700: '#374151',
+                        },
+                        orange: {
+                            500: '#f97316',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* LMS Isolation & Overrides */
+        #ova-root {
+            all: initial; /* Reset everything */
+            font-family: 'Inter', system-ui, sans-serif !important;
+            color: #374151 !important;
+            box-sizing: border-box !important;
+            display: flex !important;
+            flex-direction: row !important; /* STRICT SIDE-BY-SIDE LAYOUT */
+            height: 100vh !important;
+            width: 100% !important;
+            overflow: hidden !important;
+            background-color: #f9fafb !important;
+        }
+        #ova-root * {
+            box-sizing: border-box !important;
+        }
+        
+        /* Animations */
+        @keyframes pulse-ring-orange {
+            0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7); transform: scale(0.95); }
+            70% { box-shadow: 0 0 0 20px rgba(249, 115, 22, 0); transform: scale(1); }
+            100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); transform: scale(0.95); }
+        }
+        .speaking .pulse-ring {
+            animation: pulse-ring-orange 2s infinite !important;
+            border-color: #f97316 !important;
+        }
+
+        /* Equalizer */
+        .eq-container {
+            display: none !important;
+            height: 24px;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 10px;
+        }
+        .speaking .eq-container {
+            display: flex !important;
+        }
+        .eq-bar {
+            width: 5px;
+            background-color: #f97316 !important;
+            border-radius: 2px;
+            animation: eq-bounce 0.5s infinite alternate;
+        }
+        .eq-bar:nth-child(2) { animation-delay: 0.1s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.2s; }
+        .eq-bar:nth-child(4) { animation-delay: 0.3s; }
+        .eq-bar:nth-child(5) { animation-delay: 0.4s; }
+        @keyframes eq-bounce {
+            0% { height: 4px; }
+            100% { height: 24px; }
+        }
+
+        /* Nav Buttons */
+        .nav-btn {
+            border: 1px solid rgba(255, 255, 255, 0.5) !important;
+            transition: all 0.3s ease !important;
+        }
+        .nav-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2) !important;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3) !important;
+        }
+        .nav-btn.active {
+            background-color: #ffffff !important;
+            color: #1e3a8a !important; /* Blue text */
+            border-color: #ffffff !important;
+            font-weight: bold !important;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1) !important;
+        }
+
+        /* Progressive Reveal */
+        .reveal-item {
+            opacity: 0 !important;
+            transform: translateY(20px) !important;
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out !important;
+        }
+        .reveal-item.visible {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+
+        /* Flip Cards */
+        .flip-card {
+            background-color: transparent !important;
+            perspective: 1000px !important;
+        }
+        .flip-card-inner {
+            position: relative !important;
+            width: 100% !important;
+            height: 100% !important;
+            text-align: center !important;
+            transition: transform 0.6s !important;
+            transform-style: preserve-3d !important;
+        }
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg) !important;
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute !important;
+            width: 100% !important;
+            height: 100% !important;
+            -webkit-backface-visibility: hidden !important;
+            backface-visibility: hidden !important;
+            border-radius: 0.75rem !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: center !important;
+            padding: 1.5rem !important;
+        }
+        .flip-card-back {
+            background-color: #164e63 !important;
+            color: white !important;
+            transform: rotateY(180deg) !important;
+        }
+
+        /* Custom Scrollbar */
+        #ova-root ::-webkit-scrollbar { width: 8px; height: 8px; }
+        #ova-root ::-webkit-scrollbar-track { background: #f1f1f1; }
+        #ova-root ::-webkit-scrollbar-thumb { background: #164e63; border-radius: 4px; }
+        #ova-root ::-webkit-scrollbar-thumb:hover { background: #1e3a8a; }
+
+        /* Accordion */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        /* CSS Grid Map */
+        .grid-map {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Section visibility */
+        .ova-section { display: none; }
+        .ova-section.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<!-- Enforced strict row layout to keep sidebar purely lateral -->
+<div id="ova-root">
+    
+    <!-- Left Sidebar: Virtual Assistant (Fixed Lateral Panel) -->
+    <aside class="w-64 lg:w-80 bg-cyan-900 flex flex-col border-r-4 border-cyan-950 shrink-0 h-full overflow-y-auto">
+        <div class="p-4 lg:p-6 text-center flex-1 flex flex-col justify-center items-center min-h-max">
+            <h2 class="text-lg lg:text-xl font-bold text-white mb-6 tracking-wide">Asistente Virtual</h2>
+            
+            <!-- Avatar & Animation -->
+            <div id="avatar-container" class="relative inline-block mb-4">
+                <div class="pulse-ring w-24 h-24 lg:w-32 lg:h-32 rounded-full border-4 border-cyan-400 p-1 mx-auto bg-cyan-800 shadow-lg transition-all duration-300">
+                    <img src="https://i.ibb.co/4ny1SVQ7/asistente.png" alt="Guía IA" class="w-full h-full object-cover rounded-full">
+                </div>
+                <!-- Equalizer -->
+                <div class="eq-container">
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                </div>
+            </div>
+            
+            <p class="text-cyan-100 text-xs lg:text-sm mb-6 px-2">Seleccione una opción de reproducción para el contenido actual.</p>
+
+            <!-- TTS Controls -->
+            <div class="w-full bg-cyan-950 p-3 lg:p-4 rounded-xl shadow-inner mt-auto">
+                <div class="mb-4">
+                    <label class="text-[10px] lg:text-xs text-cyan-400 font-semibold mb-1 block text-left uppercase tracking-wider">Voz del sistema</label>
+                    <div class="relative">
+                        <select id="tts-voice" class="w-full bg-cyan-900 text-white border border-cyan-700 rounded p-2 text-xs lg:text-sm appearance-none outline-none focus:border-cyan-400">
+                            <option>Cargando voces...</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="absolute right-2 top-2 w-4 h-4 text-cyan-400 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
+                    <button onclick="playTTS('resumen')" class="bg-cyan-600 hover:bg-cyan-500 text-white py-2 px-2 rounded text-xs lg:text-sm font-medium transition flex items-center justify-center gap-1 lg:gap-2">
+                        <i data-lucide="play-circle" class="w-4 h-4"></i> Resumen
+                    </button>
+                    <button onclick="playTTS('lectura')" class="bg-blue-600 hover:bg-blue-500 text-white py-2 px-2 rounded text-xs lg:text-sm font-medium transition flex items-center justify-center gap-1 lg:gap-2">
+                        <i data-lucide="book-open" class="w-4 h-4"></i> Lectura
+                    </button>
+                </div>
+                <button onclick="stopTTS()" class="w-full bg-red-600 hover:bg-red-500 text-white py-2 px-3 rounded text-xs lg:text-sm font-medium transition flex items-center justify-center gap-2">
+                    <i data-lucide="square" class="w-4 h-4 fill-current"></i> Detener
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-full relative overflow-hidden bg-gray-50 min-w-0">
+        
+        <!-- Top Navigation (Horizontal Scrollable) -->
+        <nav class="bg-cyan-900 md:bg-cyan-900/95 shadow-md z-10 sticky top-0 flex-shrink-0">
+            <ul id="nav-menu" class="flex flex-row items-center justify-start lg:justify-center gap-2 lg:gap-4 p-3 lg:p-4 overflow-x-auto w-full">
+                <li><button onclick="navigate('inicio')" class="nav-btn active px-4 py-2 rounded-full text-white text-sm whitespace-nowrap"><i data-lucide="home" class="inline w-4 h-4 mr-1"></i> Inicio</button></li>
+                <li><button onclick="navigate('teoria')" class="nav-btn px-4 py-2 rounded-full text-white text-sm whitespace-nowrap"><i data-lucide="book" class="inline w-4 h-4 mr-1"></i> Teoría</button></li>
+                <li><button onclick="navigate('mapa')" class="nav-btn px-4 py-2 rounded-full text-white text-sm whitespace-nowrap"><i data-lucide="share-2" class="inline w-4 h-4 mr-1"></i> Mapa</button></li>
+                <li><button onclick="navigate('evaluacion')" class="nav-btn px-4 py-2 rounded-full text-white text-sm whitespace-nowrap"><i data-lucide="check-square" class="inline w-4 h-4 mr-1"></i> Evaluación</button></li>
+                <li><button onclick="navigate('reflexion')" class="nav-btn px-4 py-2 rounded-full text-white text-sm whitespace-nowrap"><i data-lucide="lightbulb" class="inline w-4 h-4 mr-1"></i> Reflexión</button></li>
+            </ul>
+        </nav>
+
+        <!-- Scrollable Content -->
+        <div id="scroll-area" class="flex-1 overflow-y-auto p-4 md:p-8 lg:p-10 pb-20">
+            
+            <!-- SECTION 1: INICIO -->
+            <section id="inicio" class="ova-section active max-w-4xl mx-auto">
+                <header class="mb-8 reveal-item">
+                    <h1 class="text-2xl lg:text-3xl font-extrabold text-cyan-900 mb-2 border-b-4 border-cyan-400 inline-block pb-2">Introducción a Max Weber</h1>
+                    <p class="text-gray-500 italic mt-2">La sociología de la educación y las estructuras de poder.</p>
+                </header>
+                
+                <article class="bg-white rounded-xl shadow-sm p-5 lg:p-6 mb-8 text-base lg:text-lg leading-relaxed text-gray-700 reveal-item border-l-4 border-cyan-500">
+                    <p class="mb-4">
+                        Bienvenidos al estudio de la sociología de la educación desde la perspectiva del pensador alemán Max Weber. A diferencia de contemporáneos suyos como Émile Durkheim, Weber no consagró un libro exclusivo al análisis de las instituciones escolares o la pedagogía. Sin embargo, sus profundas y visionarias reflexiones acerca de la enseñanza se encuentran diseminadas a lo largo de su vasta obra, entretejidas magistralmente con sus estudios sobre la religión, la economía, el derecho y, fundamentalmente, las formas de poder.
+                    </p>
+                    <p class="mb-4">
+                        Para Weber, la educación no es un fenómeno aislado y puramente altruista orientado al perfeccionamiento del individuo, sino un engranaje vital en el tejido social que responde directamente a las demandas institucionales y a los intereses de los grupos dominantes. En este Objeto Virtual de Aprendizaje, exploraremos cómo los procesos educativos operan como mecanismos de reproducción social que moldean individuos idóneos para sostener estructuras de autoridad específicas.
+                    </p>
+                    <p class="mb-4">
+                        Analizaremos su tipología clásica que vincula los fines pedagógicos con las tres formas legítimas de dominación: la carismática, la tradicional y la legal-racional. Además, comprenderemos cómo la expansión del sistema escolar en la modernidad no solo democratiza el saber, sino que paradójicamente instaura nuevas e infranqueables barreras de estratificación social basadas en la posesión de diplomas y credenciales académicas.
+                    </p>
+                    <p>
+                        Finalmente, abordaremos la singular visión weberiana sobre la universidad, concibiéndola como el pináculo del desarrollo científico donde la ciencia desafía las convenciones. Prepárese para descubrir cómo la escuela, según Weber, es ante todo un campo de consolidación del poder.
+                    </p>
+                </article>
+
+                <!-- Interactive: Accordion -->
+                <div class="reveal-item">
+                    <h3 class="text-lg lg:text-xl font-bold text-cyan-900 mb-4 flex items-center"><i data-lucide="layers" class="mr-2 text-orange-500"></i> Desglosando el Enfoque Weberiano</h3>
+                    
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden mb-2">
+                        <button class="w-full text-left px-5 py-4 font-semibold text-cyan-900 bg-gray-50 hover:bg-cyan-50 focus:outline-none flex justify-between items-center text-sm lg:text-base" onclick="toggleAccordion(this)">
+                            ¿Por qué Weber es diferente a otros pedagogos?
+                            <i data-lucide="chevron-down" class="transform transition-transform w-5 h-5 text-cyan-600 shrink-0 ml-2"></i>
+                        </button>
+                        <div class="accordion-content bg-white px-5">
+                            <p class="py-4 text-sm text-gray-600">Mientras otros pensadores veían la escuela como un espacio moral o de socialización primaria, Weber la inserta directamente en la lucha por el poder, el prestigio y la organización económica de la sociedad (burocracia).</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden mb-2">
+                        <button class="w-full text-left px-5 py-4 font-semibold text-cyan-900 bg-gray-50 hover:bg-cyan-50 focus:outline-none flex justify-between items-center text-sm lg:text-base" onclick="toggleAccordion(this)">
+                            El concepto de "Estamento" (Status Group)
+                            <i data-lucide="chevron-down" class="transform transition-transform w-5 h-5 text-cyan-600 shrink-0 ml-2"></i>
+                        </button>
+                        <div class="accordion-content bg-white px-5">
+                            <p class="py-4 text-sm text-gray-600">Un estamento no se define solo por dinero (clase), sino por un "estilo de vida" particular, el honor social y el prestigio. La educación tradicional busca cultivar precisamente este prestigio y cerrar el grupo a externos.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: TEORÍA -->
+            <section id="teoria" class="ova-section max-w-4xl mx-auto">
+                <header class="mb-8 reveal-item">
+                    <h1 class="text-2xl lg:text-3xl font-extrabold text-cyan-900 mb-2 border-b-4 border-cyan-400 inline-block pb-2">Dominación y Modelos Pedagógicos</h1>
+                </header>
+
+                <article class="bg-white rounded-xl shadow-sm p-5 lg:p-6 mb-8 text-base lg:text-lg leading-relaxed text-gray-700 reveal-item border-l-4 border-orange-500">
+                    <p class="mb-4">
+                        El núcleo de la teoría educativa de Max Weber reside en su correspondencia con los tipos ideales de dominación legítima. En primer lugar, la dominación carismática, liderada por profetas o héroes, se basa en dones extraordinarios. La educación carismática no transmite saberes intelectuales, sino que busca "despertar" cualidades innatas mediante un entrenamiento esotérico, riguroso y ascético, alejado de lo cotidiano, para transformar al novicio en un portador comprobado del carisma.
+                    </p>
+                    <p class="mb-4">
+                        En segundo lugar, encontramos la dominación tradicional, fundamentada en la santidad de las costumbres de antaño, propia de sociedades estamentales y cortesanas. Su ideal educativo no es el especialista utilitario, sino el "hombre culto" o integral. El objetivo es cultivar un estilo de vida distintivo, dotando al individuo de las maneras, el porte y los saberes humanísticos (artes, filosofía, modales) que caracterizan al estrato dominante, como el caballero medieval o el mandarín chino. Rechaza la especialización técnica considerándola indigna.
+                    </p>
+                    <p>
+                        Finalmente, la dominación legal-racional es la columna vertebral de la modernidad capitalista y burocrática. Aquí, la autoridad emana de leyes estatuidas. Su correlato pedagógico es la educación racional, que barre con el ideal humanista para imponer la instrucción especializada, útil y funcional. Las escuelas y universidades se transforman en instituciones que entrenan para ocupaciones concretas, buscando producir al experto o burócrata calificado. En este paradigma, el conocimiento empírico y técnico reemplaza el ocio cultivado, y el mérito académico medido mediante exámenes rigurosos se erige como el criterio supremo de validación social y profesional.
+                    </p>
+                </article>
+
+                <!-- Interactive: Flip Cards -->
+                <div class="reveal-item">
+                    <h3 class="text-lg lg:text-xl font-bold text-cyan-900 mb-6 flex items-center"><i data-lucide="mouse-pointer-click" class="mr-2 text-cyan-500"></i> Tipología Interactiva (Pase el ratón sobre las tarjetas)</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Card 1 -->
+                        <div class="flip-card h-64 lg:h-72">
+                            <div class="flip-card-inner rounded-xl shadow-lg border border-gray-200">
+                                <div class="flip-card-front bg-white">
+                                    <div class="bg-orange-100 p-4 rounded-full mb-4">
+                                        <i data-lucide="zap" class="w-8 h-8 text-orange-600"></i>
+                                    </div>
+                                    <h4 class="text-lg font-bold text-cyan-900">Dom. Carismática</h4>
+                                    <p class="text-sm text-gray-500 mt-2">Basada en dones extraordinarios y revelaciones.</p>
+                                </div>
+                                <div class="flip-card-back p-5 text-sm">
+                                    <h5 class="font-bold text-orange-300 mb-2 border-b border-orange-300/30 pb-1">El Héroe / El Profeta</h5>
+                                    <p>Educación orientada a <strong>despertar</strong> el carisma latente mediante pruebas rigurosas, ascetismo e internamiento esotérico. No se enseña, se revela.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div class="flip-card h-64 lg:h-72">
+                            <div class="flip-card-inner rounded-xl shadow-lg border border-gray-200">
+                                <div class="flip-card-front bg-white">
+                                    <div class="bg-cyan-100 p-4 rounded-full mb-4">
+                                        <i data-lucide="crown" class="w-8 h-8 text-cyan-600"></i>
+                                    </div>
+                                    <h4 class="text-lg font-bold text-cyan-900">Dom. Tradicional</h4>
+                                    <p class="text-sm text-gray-500 mt-2">Basada en la santidad de las costumbres heredadas.</p>
+                                </div>
+                                <div class="flip-card-back p-5 text-sm">
+                                    <h5 class="font-bold text-cyan-300 mb-2 border-b border-cyan-300/30 pb-1">El Hombre Culto</h5>
+                                    <p>Cultiva un estilo de vida estamental (artes, filosofía, modales). Busca formar una persona "integral" alejada de tareas técnicas, como el caballero medieval.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div class="flip-card h-64 lg:h-72">
+                            <div class="flip-card-inner rounded-xl shadow-lg border border-gray-200">
+                                <div class="flip-card-front bg-white">
+                                    <div class="bg-blue-100 p-4 rounded-full mb-4">
+                                        <i data-lucide="building" class="w-8 h-8 text-blue-600"></i>
+                                    </div>
+                                    <h4 class="text-lg font-bold text-cyan-900">Dom. Legal-Racional</h4>
+                                    <p class="text-sm text-gray-500 mt-2">Basada en leyes, reglamentos y competencia técnica.</p>
+                                </div>
+                                <div class="flip-card-back p-5 text-sm">
+                                    <h5 class="font-bold text-blue-300 mb-2 border-b border-blue-300/30 pb-1">El Especialista</h5>
+                                    <p>Educación útil, especializada y empírica. Entrena al burócrata mediante exámenes y diplomas. El saber humanista es reemplazado por conocimiento funcional.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: MAPA -->
+            <section id="mapa" class="ova-section max-w-4xl mx-auto">
+                <header class="mb-8 reveal-item">
+                    <h1 class="text-2xl lg:text-3xl font-extrabold text-cyan-900 mb-2 border-b-4 border-cyan-400 inline-block pb-2">Estratificación, Universidad y Ciencia</h1>
+                </header>
+
+                <article class="bg-white rounded-xl shadow-sm p-5 lg:p-6 mb-8 text-base lg:text-lg leading-relaxed text-gray-700 reveal-item border-l-4 border-blue-500">
+                    <p class="mb-4">
+                        Las reflexiones de Weber se extienden más allá de las tipologías de dominación, adentrándose en el impacto estructural de la educación en la modernidad, particularmente en relación con la estratificación social y la universidad. Weber observó agudamente que, en la era contemporánea, el acceso a la educación crea nuevas jerarquías que trascienden las divisiones puramente económicas o de clase.
+                    </p>
+                    <p class="mb-4">
+                        Los diplomas y certificados de estudio se han convertido en las nuevas "patentes de nobleza". Esta meritocracia basada en credenciales garantiza privilegios sociales, prestigio y ventajas económicas monopólicas en el mercado laboral, reemplazando a la antigua "limpieza de sangre" o cuna estamental. La escuela moderna, por lo tanto, no es un ente neutral, sino un aparato de selección que consolida barreras de exclusión bajo una apariencia democrática.
+                    </p>
+                    <p>
+                        Por otro lado, al analizar la educación superior, Weber le otorga a la universidad una doble función crucial. Mientras que sus ramas profesionales responden a la demanda de la dominación legal-racional formando funcionarios y especialistas técnicos que reproducen el sistema, la universidad también alberga el espíritu de la ciencia pura. En este segundo rol, la institución se convierte en un motor de cuestionamiento y desenvolvimiento del saber. La investigación colegiada pone a prueba el conocimiento establecido, acercando la labor académica a una esencia casi carismática y subversiva que desafía el estancamiento dogmático. Así, el mapa de la educación weberiana revela una tensión constante entre la reproducción conservadora del orden burocrático y el potencial innovador del avance científico.
+                    </p>
+                </article>
+
+                <!-- Interactive: CSS Grid Map / Tabs -->
+                <div class="reveal-item mt-8">
+                    <div class="bg-white p-4 lg:p-6 rounded-xl shadow border border-cyan-100">
+                        <!-- Tabs Navigation -->
+                        <div class="flex border-b border-gray-200 mb-6 overflow-x-auto">
+                            <button onclick="switchTab('tab-estratos')" class="tab-btn px-4 lg:px-6 py-3 text-cyan-900 font-bold border-b-2 border-orange-500 focus:outline-none whitespace-nowrap text-sm lg:text-base" data-target="tab-estratos">Nuevos Estratos</button>
+                            <button onclick="switchTab('tab-univ')" class="tab-btn px-4 lg:px-6 py-3 text-gray-500 font-medium border-b-2 border-transparent hover:text-cyan-600 focus:outline-none whitespace-nowrap text-sm lg:text-base" data-target="tab-univ">Doble Rol Universitario</button>
+                            <button onclick="switchTab('tab-ciencia')" class="tab-btn px-4 lg:px-6 py-3 text-gray-500 font-medium border-b-2 border-transparent hover:text-cyan-600 focus:outline-none whitespace-nowrap text-sm lg:text-base" data-target="tab-ciencia">La Ciencia como Carisma</button>
+                        </div>
+                        
+                        <!-- Tabs Content -->
+                        <div id="tab-estratos" class="tab-pane active grid-map">
+                            <div class="bg-cyan-50 p-4 rounded-lg border border-cyan-200 flex flex-col items-center text-center">
+                                <i data-lucide="award" class="w-10 h-10 text-cyan-700 mb-3"></i>
+                                <h4 class="font-bold text-cyan-900 mb-2">El Diploma</h4>
+                                <p class="text-sm text-gray-600">Sustituye a la nobleza de sangre. Es la credencial obligatoria para acceder a prebendas y puestos oficiales en el mercado burocrático.</p>
+                            </div>
+                            <div class="bg-cyan-50 p-4 rounded-lg border border-cyan-200 flex flex-col items-center text-center">
+                                <i data-lucide="bar-chart" class="w-10 h-10 text-cyan-700 mb-3"></i>
+                                <h4 class="font-bold text-cyan-900 mb-2">Monopolio Laboral</h4>
+                                <p class="text-sm text-gray-600">Quienes poseen la credencial monopolizan las ventajas económicas, creando nuevas e infranqueables divisiones sociales basadas en el nivel formativo.</p>
+                            </div>
+                        </div>
+
+                        <div id="tab-univ" class="tab-pane hidden grid-map">
+                            <div class="bg-orange-50 p-4 rounded-lg border border-orange-200 flex flex-col items-center text-center">
+                                <i data-lucide="settings" class="w-10 h-10 text-orange-600 mb-3"></i>
+                                <h4 class="font-bold text-gray-900 mb-2">Fábrica de Especialistas</h4>
+                                <p class="text-sm text-gray-600">Rol conservador: Las ramas especializadas reproducen las habilidades técnicas que exige el Estado moderno y la empresa capitalista.</p>
+                            </div>
+                            <div class="bg-orange-50 p-4 rounded-lg border border-orange-200 flex flex-col items-center text-center">
+                                <i data-lucide="microscope" class="w-10 h-10 text-orange-600 mb-3"></i>
+                                <h4 class="font-bold text-gray-900 mb-2">Santuario Científico</h4>
+                                <p class="text-sm text-gray-600">Rol subversivo: La investigación colegiada cuestiona lo adquirido y genera nuevos saberes, evitando el dogmatismo total del sistema.</p>
+                            </div>
+                        </div>
+
+                        <div id="tab-ciencia" class="tab-pane hidden">
+                            <div class="bg-gray-50 border-l-4 border-cyan-900 p-5 lg:p-6 rounded-r-lg">
+                                <h4 class="text-lg lg:text-xl font-bold text-cyan-900 mb-2 flex items-center"><i data-lucide="flame" class="w-6 h-6 mr-2 text-orange-500"></i>La chispa revolucionaria</h4>
+                                <p class="text-gray-700 text-sm lg:text-base">A diferencia del adiestramiento rutinario escolar, Weber concibe a la verdadera ciencia que habita en las universidades como una fuerza desmitificadora. Desencanta el mundo, somete a prueba las tradiciones y actúa como una fuerza creadora e innovadora análoga al carisma antiguo, aunque dentro de un marco de racionalidad occidental.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: EVALUACIÓN -->
+            <section id="evaluacion" class="ova-section max-w-4xl mx-auto">
+                <header class="mb-8 reveal-item">
+                    <h1 class="text-2xl lg:text-3xl font-extrabold text-cyan-900 mb-2 border-b-4 border-cyan-400 inline-block pb-2">Autoevaluación de Conceptos</h1>
+                </header>
+
+                <article class="bg-white rounded-xl shadow-sm p-5 lg:p-6 mb-8 text-base lg:text-lg leading-relaxed text-gray-700 reveal-item border-l-4 border-indigo-500">
+                    <p class="mb-4">
+                        Evaluar la educación desde la óptica weberiana exige un escrutinio profundo de nuestros propios sistemas de validación escolar. Históricamente, los métodos de examen y certificación no han sido simples herramientas de medición del aprendizaje, sino poderosos instrumentos de control y legitimación del poder. En la dominación legal-racional que habitamos, la evaluación estandarizada se corona como el ritual definitivo de paso.
+                    </p>
+                    <p class="mb-4">
+                        Al someter a los individuos a pruebas y otorgar diplomas, las instituciones educativas operan como agencias de distribución de estatus, garantizando que solo aquellos que han internalizado la disciplina y los conocimientos especializados requeridos por la burocracia estatal y corporativa alcancen posiciones de dirección. La aparente objetividad y neutralidad democrática de los exámenes oculta una profunda función clasificatoria que legitima desigualdades.
+                    </p>
+                    <p class="mb-4">
+                        A diferencia de las pruebas de resistencia extrema de la educación carismática, o la asimilación paulatina de modales de la educación tradicional, nuestra evaluación moderna es un ejercicio de racionalidad calculadora que fragmenta el conocimiento en competencias cuantificables.
+                    </p>
+                    <p>
+                        En esta sección interactiva, pondremos a prueba su comprensión de los conceptos sociológicos clave delineados por Max Weber. A través de este ejercicio, le invitamos no solo a demostrar su retención teórica sobre los modelos de dominación, sino también a reflexionar sobre cómo el acto mismo de responder un cuestionario refleja las lógicas de acreditación que caracterizan a nuestra civilización occidental moderna y burocratizada.
+                    </p>
+                </article>
+
+                <!-- Interactive: Quiz -->
+                <div class="reveal-item bg-white p-5 lg:p-8 rounded-xl shadow-lg border-t-8 border-cyan-900">
+                    <h3 class="text-lg lg:text-xl font-bold text-gray-800 mb-6 border-b pb-2">Comprobación de Saberes</h3>
+                    
+                    <form id="quiz-form" class="space-y-8">
+                        
+                        <!-- Q1 -->
+                        <div class="quiz-question" id="q1-container">
+                            <p class="font-semibold text-gray-900 mb-3 flex items-start"><span class="bg-cyan-100 text-cyan-800 px-2 py-1 rounded text-sm mr-2 shrink-0">1</span>¿Cuál es el objetivo educativo central en la dominación tradicional según Weber?</p>
+                            <div class="space-y-2 lg:ml-8">
+                                <label class="flex items-start p-3 rounded hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition text-sm lg:text-base">
+                                    <input type="radio" name="q1" value="A" class="mt-1 text-cyan-600 focus:ring-cyan-500 shrink-0">
+                                    <span class="ml-3 text-gray-700">Formar especialistas técnicos útiles para la burocracia.</span>
+                                </label>
+                                <label class="flex items-start p-3 rounded hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition text-sm lg:text-base">
+                                    <input type="radio" name="q1" value="B" class="mt-1 text-cyan-600 focus:ring-cyan-500 shrink-0">
+                                    <span class="ml-3 text-gray-700">Despertar facultades sobrenaturales y carismáticas a través de pruebas heroicas.</span>
+                                </label>
+                                <label class="flex items-start p-3 rounded hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition text-sm lg:text-base">
+                                    <input type="radio" name="q1" value="C" class="mt-1 text-cyan-600 focus:ring-cyan-500 shrink-0">
+                                    <span class="ml-3 text-gray-700">Cultivar el estilo de vida de un estamento y formar a la persona "integral" o culto.</span>
+                                </label>
+                            </div>
+                            <div id="q1-feedback" class="hidden mt-3 lg:ml-8 p-3 rounded text-sm font-medium"></div>
+                        </div>
+
+                        <!-- Q2 -->
+                        <div class="quiz-question" id="q2-container">
+                            <p class="font-semibold text-gray-900 mb-3 flex items-start"><span class="bg-cyan-100 text-cyan-800 px-2 py-1 rounded text-sm mr-2 shrink-0">2</span>En la sociedad capitalista moderna, ¿qué paradigma educativo predomina según Weber?</p>
+                            <div class="space-y-2 lg:ml-8">
+                                <label class="flex items-start p-3 rounded hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition text-sm lg:text-base">
+                                    <input type="radio" name="q2" value="A" class="mt-1 text-cyan-600 focus:ring-cyan-500 shrink-0">
+                                    <span class="ml-3 text-gray-700">Educación racional orientada a certificar especialistas útiles empíricamente.</span>
+                                </label>
+                                <label class="flex items-start p-3 rounded hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition text-sm lg:text-base">
+                                    <input type="radio" name="q2" value="B" class="mt-1 text-cyan-600 focus:ring-cyan-500 shrink-0">
+                                    <span class="ml-3 text-gray-700">Educación esotérica para seleccionar líderes carismáticos natos.</span>
+                                </label>
+                                <label class="flex items-start p-3 rounded hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition text-sm lg:text-base">
+                                    <input type="radio" name="q2" value="C" class="mt-1 text-cyan-600 focus:ring-cyan-500 shrink-0">
+                                    <span class="ml-3 text-gray-700">Educación humanista pura enfocada exclusivamente en el arte y las letras clásicas.</span>
+                                </label>
+                            </div>
+                            <div id="q2-feedback" class="hidden mt-3 lg:ml-8 p-3 rounded text-sm font-medium"></div>
+                        </div>
+
+                        <!-- Q3 -->
+                        <div class="quiz-question" id="q3-container">
+                            <p class="font-semibold text-gray-900 mb-3 flex items-start"><span class="bg-cyan-100 text-cyan-800 px-2 py-1 rounded text-sm mr-2 shrink-0">3</span>¿Qué elemento sustituye al "origen de sangre" como barrera de estratificación en la era burocrática?</p>
+                            <div class="space-y-2 lg:ml-8">
+                                <label class="flex items-start p-3 rounded hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition text-sm lg:text-base">
+                                    <input type="radio" name="q3" value="A" class="mt-1 text-cyan-600 focus:ring-cyan-500 shrink-0">
+                                    <span class="ml-3 text-gray-700">El heroísmo militar en las guerras modernas.</span>
+                                </label>
+                                <label class="flex items-start p-3 rounded hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition text-sm lg:text-base">
+                                    <input type="radio" name="q3" value="B" class="mt-1 text-cyan-600 focus:ring-cyan-500 shrink-0">
+                                    <span class="ml-3 text-gray-700">El diploma y las credenciales académicas validadas por exámenes.</span>
+                                </label>
+                                <label class="flex items-start p-3 rounded hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-200 transition text-sm lg:text-base">
+                                    <input type="radio" name="q3" value="C" class="mt-1 text-cyan-600 focus:ring-cyan-500 shrink-0">
+                                    <span class="ml-3 text-gray-700">La afiliación exclusiva a gremios artesanales tradicionales.</span>
+                                </label>
+                            </div>
+                            <div id="q3-feedback" class="hidden mt-3 lg:ml-8 p-3 rounded text-sm font-medium"></div>
+                        </div>
+
+                        <div class="mt-8 border-t pt-6 flex justify-end">
+                            <button type="button" onclick="evaluateQuiz()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-6 lg:px-8 rounded-lg shadow-md transition-all flex items-center text-sm lg:text-base">
+                                <i data-lucide="check-circle" class="mr-2 w-5 h-5"></i> Verificar Respuestas
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- SECTION 5: REFLEXIÓN -->
+            <section id="reflexion" class="ova-section max-w-4xl mx-auto">
+                <header class="mb-8 reveal-item">
+                    <h1 class="text-2xl lg:text-3xl font-extrabold text-cyan-900 mb-2 border-b-4 border-cyan-400 inline-block pb-2">Conclusiones y Ética Práctica</h1>
+                </header>
+
+                <article class="bg-white rounded-xl shadow-sm p-5 lg:p-6 mb-8 text-base lg:text-lg leading-relaxed text-gray-700 reveal-item border-l-4 border-cyan-900">
+                    <p class="mb-4">
+                        La disección sociológica de Max Weber nos confronta con interrogantes éticos y prácticos ineludibles sobre la educación contemporánea. Nos desenvolvemos en una era saturada por la dominación legal-racional, donde nuestras escuelas e instituciones superiores priorizan abrumadoramente el conocimiento técnico, utilitario y especializado, relegando a un plano secundario la formación humanística integral que alguna vez caracterizó al ideal tradicional del "hombre culto".
+                    </p>
+                    <p class="mb-4">
+                        La incesante carrera por adquirir acreditaciones ha engendrado una sociedad credencialista, en la que el diploma se convierte en el fin último, operando como un frío guardián del ascenso social y la seguridad laboral. Esta mercantilización de las credenciales amenaza con vaciar de significado el acto mismo de aprender, reduciendo a los estudiantes a meros acumuladores de certificaciones para un mercado implacable.
+                    </p>
+                    <p class="mb-4">
+                        Nos preguntamos entonces: ¿Estamos destinando nuestros colosales sistemas educativos únicamente a la manufactura de engranajes eficientes y burócratas dóciles para la maquinaria del capitalismo moderno? ¿Queda espacio para el asombro y el desarrollo intelectual libre en su totalidad?
+                    </p>
+                    <p>
+                        A pesar de este panorama burocratizador, Weber nos ofrece un resquicio de esperanza al señalar que la universidad es también el hogar de la ciencia pura. En la investigación rigurosa, que desafía constantemente los dogmas y expande las fronteras del saber humano, perdura un destello de aquel fuego innovador. Nuestro desafío actual es lograr un equilibrio armónico; debemos satisfacer las demandas técnicas innegables de nuestra compleja sociedad sin sacrificar el espíritu crítico que nos permite cuestionar la propia maquinaria que habitamos.
+                    </p>
+                </article>
+
+                <!-- Interactive: Metrics & Callouts -->
+                <div class="reveal-item grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                    
+                    <div class="bg-cyan-900 text-white p-5 lg:p-6 rounded-xl shadow-lg relative overflow-hidden group">
+                        <div class="absolute right-0 top-0 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-110 transition duration-500">
+                            <i data-lucide="file-badge-2" class="w-32 h-32"></i>
+                        </div>
+                        <h4 class="text-lg lg:text-xl font-bold mb-3 text-cyan-200">El Credencialismo Actual</h4>
+                        <p class="text-sm text-cyan-50">Según la alerta weberiana, corremos el riesgo de valorar el título no por el conocimiento que representa, sino puramente por la ventaja monopólica laboral que concede. La educación como medio, no como fin.</p>
+                    </div>
+
+                    <div class="bg-white p-5 lg:p-6 rounded-xl shadow-lg border border-gray-200 relative overflow-hidden group">
+                        <div class="absolute right-0 top-0 opacity-5 text-orange-500 transform translate-x-4 -translate-y-4 group-hover:scale-110 transition duration-500">
+                            <i data-lucide="scale" class="w-32 h-32"></i>
+                        </div>
+                        <h4 class="text-lg lg:text-xl font-bold mb-3 text-orange-600">Equilibrio Ético</h4>
+                        <p class="text-sm text-gray-600">El gran reto de la pedagogía moderna es insertar la "formación integral" (legado tradicional) y el "pensamiento disruptivo" (legado carismático-científico) dentro del imperio de la educación utilitaria impuesta por el Estado burocrático.</p>
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<script>
+    // --- UI Logic ---
+    lucide.createIcons();
+
+    function navigate(sectionId) {
+        // Stop audio when navigating
+        stopTTS();
+
+        // Update nav buttons
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.currentTarget.classList.add('active');
+
+        // Hide all sections, show target
+        document.querySelectorAll('.ova-section').forEach(sec => {
+            sec.classList.remove('active');
+            // reset reveal items inside
+            sec.querySelectorAll('.reveal-item').forEach(el => el.classList.remove('visible'));
+        });
+        
+        const targetSection = document.getElementById(sectionId);
+        targetSection.classList.add('active');
+        currentSectionId = sectionId; // Update global state
+        
+        // Trigger reveal animation slightly after render
+        setTimeout(() => {
+            targetSection.querySelectorAll('.reveal-item').forEach((el, index) => {
+                setTimeout(() => el.classList.add('visible'), index * 150);
+            });
+        }, 50);
+
+        // Auto-scroll logic if nav is horizontally scrollable to center active item
+        const navItem = event.currentTarget.parentElement;
+        const navMenu = document.getElementById('nav-menu');
+        if(navMenu.scrollWidth > navMenu.clientWidth) {
+             const scrollLeft = navItem.offsetLeft - (navMenu.clientWidth / 2) + (navItem.clientWidth / 2);
+             navMenu.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+        }
+    }
+
+    // Accordion Logic
+    function toggleAccordion(btn) {
+        const content = btn.nextElementSibling;
+        const icon = btn.querySelector('i');
+        
+        if (content.style.maxHeight) {
+            content.style.maxHeight = null;
+            icon.style.transform = "rotate(0deg)";
+        } else {
+            content.style.maxHeight = content.scrollHeight + "px";
+            icon.style.transform = "rotate(180deg)";
+        }
+    }
+
+    // Tabs Logic
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-pane').forEach(pane => {
+            pane.classList.add('hidden');
+            pane.classList.remove('grid-map'); // Remove grid display explicitly to hide
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('border-orange-500', 'text-cyan-900', 'font-bold');
+            btn.classList.add('border-transparent', 'text-gray-500', 'font-medium');
+        });
+
+        const targetPane = document.getElementById(tabId);
+        targetPane.classList.remove('hidden');
+        if(tabId !== 'tab-ciencia') targetPane.classList.add('grid-map'); // restore grid if applicable
+
+        const activeBtn = document.querySelector(`.tab-btn[data-target="${tabId}"]`);
+        activeBtn.classList.remove('border-transparent', 'text-gray-500', 'font-medium');
+        activeBtn.classList.add('border-orange-500', 'text-cyan-900', 'font-bold');
+    }
+
+    // Initialize first section reveal
+    setTimeout(() => {
+        document.getElementById('inicio').querySelectorAll('.reveal-item').forEach((el, index) => {
+            setTimeout(() => el.classList.add('visible'), index * 150);
+        });
+    }, 100);
+
+    // --- Quiz Logic ---
+    const correctAnswers = { q1: 'C', q2: 'A', q3: 'B' };
+    function evaluateQuiz() {
+        let score = 0;
+        const form = document.getElementById('quiz-form');
+        
+        for (let q in correctAnswers) {
+            const selected = form.querySelector(`input[name="${q}"]:checked`);
+            const feedbackEl = document.getElementById(`${q}-feedback`);
+            feedbackEl.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800', 'bg-orange-100', 'text-orange-800');
+            
+            if (selected) {
+                if (selected.value === correctAnswers[q]) {
+                    score++;
+                    feedbackEl.innerHTML = '<i data-lucide="check" class="inline w-4 h-4 mr-1"></i> ¡Correcto! Exactamente como Weber lo analizó.';
+                    feedbackEl.classList.add('bg-green-100', 'text-green-800');
+                } else {
+                    feedbackEl.innerHTML = '<i data-lucide="x" class="inline w-4 h-4 mr-1"></i> Incorrecto. Revisa los apuntes teóricos.';
+                    feedbackEl.classList.add('bg-red-100', 'text-red-800');
+                }
+            } else {
+                feedbackEl.innerHTML = '<i data-lucide="alert-circle" class="inline w-4 h-4 mr-1"></i> Selecciona una opción.';
+                feedbackEl.classList.add('bg-orange-100', 'text-orange-800');
+            }
+            feedbackEl.classList.remove('hidden');
+        }
+        lucide.createIcons(); // refresh icons inside feedback
+        
+        // Use custom modal instead of alert
+        if(score === 3) {
+            alertModal('¡Excelente! Has comprendido la teoría weberiana a la perfección.');
+        } else {
+            alertModal(`Has obtenido ${score} de 3 respuestas correctas. ¡Sigue repasando!`);
+        }
+    }
+
+    // Modal UI replacement for alert()
+    function alertModal(msg) {
+        const modal = document.createElement('div');
+        modal.className = 'fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50';
+        modal.innerHTML = `
+            <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full text-center m-4">
+                <p class="text-gray-800 text-lg font-medium mb-4">${msg}</p>
+                <button onclick="this.parentElement.parentElement.remove()" class="bg-cyan-900 text-white px-6 py-2 rounded hover:bg-cyan-800 transition">Aceptar</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+
+
+    // --- TTS Logic ---
+    let voices = [];
+    const ttsSelect = document.getElementById('tts-voice');
+    const avatarContainer = document.getElementById('avatar-container');
+    let currentSectionId = 'inicio';
+
+    // Content mapping for TTS
+    const sectionContent = {
+        'inicio': {
+            resumen: 'Introducción a la perspectiva de Max Weber sobre la educación, destacando su conexión con las formas de dominación, el poder y la estratificación social en la sociedad moderna.',
+            lectura: 'Bienvenidos al estudio de la sociología de la educación desde la perspectiva del pensador alemán Max Weber. A diferencia de contemporáneos suyos como Émile Durkheim, Weber no consagró un libro exclusivo al análisis de las instituciones escolares o la pedagogía. Sin embargo, sus profundas y visionarias reflexiones acerca de la enseñanza se encuentran diseminadas a lo largo de su vasta obra, entretejidas magistralmente con sus estudios sobre la religión, la economía, el derecho y, fundamentalmente, las formas de poder. Para Weber, la educación no es un fenómeno aislado y puramente altruista orientado al perfeccionamiento del individuo, sino un engranaje vital en el tejido social que responde directamente a las demandas institucionales y a los intereses de los grupos dominantes. En este Objeto Virtual de Aprendizaje, exploraremos cómo los procesos educativos operan como mecanismos de reproducción social que moldean individuos idóneos para sostener estructuras de autoridad específicas. Analizaremos su tipología clásica que vincula los fines pedagógicos con las tres formas legítimas de dominación: la carismática, la tradicional y la legal-racional. Además, comprenderemos cómo la expansión del sistema escolar en la modernidad no solo democratiza el saber, sino que paradójicamente instaura nuevas e infranqueables barreras de estratificación social basadas en la posesión de diplomas y credenciales académicas. Finalmente, abordaremos la singular visión weberiana sobre la universidad, concibiéndola como el pináculo del desarrollo científico donde la ciencia desafía las convenciones. Prepárese para descubrir cómo la escuela, según Weber, es ante todo un campo de consolidación del poder.'
+        },
+        'teoria': {
+            resumen: 'Explicación de los tres tipos de dominación de Weber (carismática, tradicional y legal) y cómo cada una moldea un objetivo educativo: el héroe, el hombre culto y el burócrata especialista.',
+            lectura: 'El núcleo de la teoría educativa de Max Weber reside en su correspondencia con los tipos ideales de dominación legítima. En primer lugar, la dominación carismática, liderada por profetas o héroes, se basa en dones extraordinarios. La educación carismática no transmite saberes intelectuales, sino que busca "despertar" cualidades innatas mediante un entrenamiento esotérico, riguroso y ascético, alejado de lo cotidiano, para transformar al novicio en un portador comprobado del carisma. En segundo lugar, encontramos la dominación tradicional, fundamentada en la santidad de las costumbres de antaño, propia de sociedades estamentales y cortesanas. Su ideal educativo no es el especialista utilitario, sino el "hombre culto" o integral. El objetivo es cultivar un estilo de vida distintivo, dotando al individuo de las maneras, el porte y los saberes humanísticos (artes, filosofía, modales) que caracterizan al estrato dominante, como el caballero medieval o el mandarín chino. Rechaza la especialización técnica considerándola indigna. Finalmente, la dominación legal-racional es la columna vertebral de la modernidad capitalista y burocrática. Aquí, la autoridad emana de leyes estatuidas. Su correlato pedagógico es la educación racional, que barre con el ideal humanista para imponer la instrucción especializada, útil y funcional. Las escuelas y universidades se transforman en instituciones que entrenan para ocupaciones concretas, buscando producir al experto o burócrata calificado. En este paradigma, el conocimiento empírico y técnico reemplaza el ocio cultivado, y el mérito académico medido mediante exámenes rigurosos se erige como el criterio supremo de validación social y profesional.'
+        },
+        'mapa': {
+            resumen: 'Análisis de cómo la educación genera nuevas formas de estratificación social mediante los diplomas, y el doble rol de la universidad: formar especialistas y promover la ciencia innovadora.',
+            lectura: 'Las reflexiones de Weber se extienden más allá de las tipologías de dominación, adentrándose en el impacto estructural de la educación en la modernidad, particularmente en relación con la estratificación social y la universidad. Weber observó agudamente que, en la era contemporánea, el acceso a la educación crea nuevas jerarquías que trascienden las divisiones puramente económicas o de clase. Los diplomas y certificados de estudio se han convertido en las nuevas "patentes de nobleza". Esta meritocracia basada en credenciales garantiza privilegios sociales, prestigio y ventajas económicas monopólicas en el mercado laboral, reemplazando a la antigua "limpieza de sangre" o cuna estamental. La escuela moderna, por lo tanto, no es un ente neutral, sino un aparato de selección que consolida barreras de exclusión bajo una apariencia democrática. Por otro lado, al analizar la educación superior, Weber le otorga a la universidad una doble función crucial. Mientras que sus ramas profesionales responden a la demanda de la dominación legal-racional formando funcionarios y especialistas técnicos que reproducen el sistema, la universidad también alberga el espíritu de la ciencia pura. En este segundo rol, la institución se convierte en un motor de cuestionamiento y desenvolvimiento del saber. La investigación colegiada pone a prueba el conocimiento establecido, acercando la labor académica a una esencia casi carismática y subversiva que desafía el estancamiento dogmático. Así, el mapa de la educación weberiana revela una tensión constante entre la reproducción conservadora del orden burocrático y el potencial innovador del avance científico.'
+        },
+        'evaluacion': {
+            resumen: 'Reflexión sobre la evaluación académica como un instrumento de legitimación del poder y control burocrático en la modernidad, seguida de un test interactivo de asimilación teórica.',
+            lectura: 'Evaluar la educación desde la óptica weberiana exige un escrutinio profundo de nuestros propios sistemas de validación escolar. Históricamente, los métodos de examen y certificación no han sido simples herramientas de medición del aprendizaje, sino poderosos instrumentos de control y legitimación del poder. En la dominación legal-racional que habitamos, la evaluación estandarizada se corona como el ritual definitivo de paso. Al someter a los individuos a pruebas y otorgar diplomas, las instituciones educativas operan como agencias de distribución de estatus, garantizando que solo aquellos que han internalizado la disciplina y los conocimientos especializados requeridos por la burocracia estatal y corporativa alcancen posiciones de dirección. La aparente objetividad y neutralidad democrática de los exámenes oculta una profunda función clasificatoria que legitima desigualdades. A diferencia de las pruebas de resistencia extrema de la educación carismática, o la asimilación paulatina de modales de la educación tradicional, nuestra evaluación moderna es un ejercicio de racionalidad calculadora que fragmenta el conocimiento en competencias cuantificables. En esta sección interactiva, pondremos a prueba su comprensión de los conceptos sociológicos clave delineados por Max Weber. A través de este ejercicio, le invitamos no solo a demostrar su retención teórica sobre los modelos de dominación, sino también a reflexionar sobre cómo el acto mismo de responder un cuestionario refleja las lógicas de acreditación que caracterizan a nuestra civilización occidental moderna y burocratizada.'
+        },
+        'reflexion': {
+            resumen: 'Conclusión sobre los peligros del credencialismo y la hiperespecialización en la modernidad, haciendo un llamado a preservar el humanismo y el espíritu crítico y científico.',
+            lectura: 'La disección sociológica de Max Weber nos confronta con interrogantes éticos y prácticos ineludibles sobre la educación contemporánea. Nos desenvolvemos en una era saturada por la dominación legal-racional, donde nuestras escuelas e instituciones superiores priorizan abrumadoramente el conocimiento técnico, utilitario y especializado, relegando a un plano secundario la formación humanística integral que alguna vez caracterizó al ideal tradicional del "hombre culto". La incesante carrera por adquirir acreditaciones ha engendrado una sociedad credencialista, en la que el diploma se convierte en el fin último, operando como un frío guardián del ascenso social y la seguridad laboral. Esta mercantilización de las credenciales amenaza con vaciar de significado el acto mismo de aprender, reduciendo a los estudiantes a meros acumuladores de certificaciones para un mercado implacable. Nos preguntamos entonces: ¿Estamos destinando nuestros colosales sistemas educativos únicamente a la manufactura de engranajes eficientes y burócratas dóciles para la maquinaria del capitalismo moderno? ¿Queda espacio para el asombro y el desarrollo intelectual libre en su totalidad? A pesar de este panorama burocratizador, Weber nos ofrece un resquicio de esperanza al señalar que la universidad es también el hogar de la ciencia pura. En la investigación rigurosa, que desafía constantemente los dogmas y expande las fronteras del saber humano, perdura un destello de aquel fuego innovador. Nuestro desafío actual es lograr un equilibrio armónico; debemos satisfacer las demandas técnicas innegables de nuestra compleja sociedad sin sacrificar el espíritu crítico que nos permite cuestionar la propia maquinaria que habitamos.'
+        }
+    };
+
+    function populateVoices() {
+        if (!('speechSynthesis' in window)) {
+            ttsSelect.innerHTML = '<option>TTS no soportado</option>';
+            return;
+        }
+
+        voices = window.speechSynthesis.getVoices();
+        
+        // Filter and sort strictly per constraints
+        let esVoices = voices.filter(v => v.lang.startsWith('es'));
+        
+        esVoices.sort((a, b) => {
+            let aIsGoogle = a.name.toLowerCase().includes('google');
+            let bIsGoogle = b.name.toLowerCase().includes('google');
+            if (aIsGoogle && !bIsGoogle) return -1;
+            if (!aIsGoogle && bIsGoogle) return 1;
+            return 0;
+        });
+
+        // Slice to max 2 voices
+        let topVoices = esVoices.slice(0, 2);
+
+        if(topVoices.length === 0) {
+            ttsSelect.innerHTML = '<option>Voz en español no detectada</option>';
+        } else {
+            ttsSelect.innerHTML = topVoices.map((v, i) => 
+                `<option value="${i}">${v.name}</option>`
+            ).join('');
+            ttsSelect.dataset.voices = JSON.stringify(topVoices.map(v => v.name)); // save ref
+        }
+    }
+
+    // Trigger on voiceschanged event (async loading on some browsers)
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = populateVoices;
+    }
+    
+    // Initial load
+    setTimeout(populateVoices, 1000);
+
+    function getSelectedVoice() {
+        const idx = ttsSelect.value;
+        const voiceNames = JSON.parse(ttsSelect.dataset.voices || '[]');
+        const nameToFind = voiceNames[idx];
+        return voices.find(v => v.name === nameToFind);
+    }
+
+    function playTTS(type) {
+        if (!('speechSynthesis' in window)) return;
+        
+        window.speechSynthesis.cancel(); // Stop current
+
+        const textToSpeak = sectionContent[currentSectionId][type];
+        if(!textToSpeak) return;
+
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        
+        const voice = getSelectedVoice();
+        if (voice) {
+            utterance.voice = voice;
+            
+            // Check if es-US per prompt requirement
+            if (voice.name.includes('es-US') || voice.lang === 'es-US' || voice.name.toLowerCase().includes('estados unidos')) {
+                utterance.rate = 1.2;
+            } else {
+                utterance.rate = 1.0;
+            }
+        }
+
+        // Add class to trigger animations
+        utterance.onstart = () => {
+            avatarContainer.classList.add('speaking');
+        };
+        
+        // Remove class on end or error
+        utterance.onend = () => {
+            avatarContainer.classList.remove('speaking');
+        };
+        utterance.onerror = () => {
+            avatarContainer.classList.remove('speaking');
+        };
+
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function stopTTS() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            avatarContainer.classList.remove('speaking');
+        }
+    }
+
+</script>
+</body>
+</html>
